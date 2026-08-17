@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Cambiar de perfil · Veyra{% endblock %}
+{% block content %}
+<section class="profiles-page"><div class="profiles-wrap">
+  <span class="eyebrow">VEYRA</span><h1>¿Quién está viendo?</h1><p class="profiles-subtitle">Elige un perfil para continuar.</p>
+  <div class="profiles-grid">
+  {% for profile in profiles %}
+    <div class="profile-card-wrap {% if session.get('profile_id')==profile.id %}is-active-profile{% endif %}">
+      <a class="profile-card profile-card-link" href="{{ url_for('profile_select', profile_id=profile.id) }}">
+          <div class="profile-avatar {{ profile.avatar_color }}">{% if profile.avatar_filename %}<img src="{{ url_for('static', filename='uploads/profiles/' ~ profile.avatar_filename) }}" alt="{{ profile.name }}">{% else %}<span>{{ profile.name[0]|upper }}</span>{% endif %}</div>
+          <strong>{{ profile.name }} {% if profile.pin_hash %}<span class="profile-lock">🔒</span>{% endif %}</strong>
+          {% if session.get('profile_id')==profile.id %}<small class="active-profile-badge">Perfil actual</small>{% endif %}
+      </a>
+    </div>
+  {% endfor %}
+  </div>
+  <div class="profiles-actions"><a class="btn btn-ghost" href="{{ url_for('manage_profiles') }}">Administrar perfiles</a>{% if session.get('profile_id') %}<a class="btn" href="{{ url_for('index') }}">Volver a Veyra</a>{% endif %}</div>
+</div></section>
+{% endblock %}

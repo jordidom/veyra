@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Añadir episodio · Veyra{% endblock %}
+{% block content %}
+<section class="page narrow"><div class="page-title"><div><span class="eyebrow">{{ series_item.title }}</span><h1>Añadir episodio</h1></div></div>
+<form class="form-card" method="post" enctype="multipart/form-data"><div class="form-grid">
+<label>Temporada<select name="season_number" required>{% for season in seasons %}<option value="{{ season.season_number }}">Temporada {{ season.season_number }}{% if season.title %} · {{ season.title }}{% endif %}</option>{% else %}<option value="1">Temporada 1</option>{% endfor %}</select></label>
+<label>Episodio<input type="number" min="1" name="episode_number" value="1" required></label>
+<label class="span2">Título<input name="title" required></label>
+<label class="span2">Descripción<textarea name="description" rows="4"></textarea></label>
+<label>Duración (min)<input type="number" name="duration_minutes"></label>
+<label>Fecha de estreno<input type="date" name="release_date"></label>
+<label class="span2">Miniatura del episodio<input type="file" name="thumbnail" accept="image/*"></label>
+<div class="span2 cloud-media-box"><h3>Vídeo del episodio</h3><label>Almacenamiento<select name="video_storage"><option value="local">Local</option><option value="drive">Google Drive (enlace público)</option></select></label><label>Enlace público de Google Drive<input name="video_drive_url" placeholder="https://drive.google.com/file/d/.../view o ID"><small>En Drive: Compartir → Acceso general → Cualquier persona con el enlace → Lector.</small></label><label>Subir vídeo local<input type="file" name="video" accept="video/mp4,video/webm,video/x-m4v"></label><label>O nombre en private_videos<input name="video_filename" placeholder="serie_t1e1.mp4"></label></div>
+</div><div class="actions"><button class="btn">Guardar episodio</button><a class="btn ghost" href="{{ url_for('content_detail', content_id=series_item.id) }}">Cancelar</a></div></form></section>
+{% endblock %}

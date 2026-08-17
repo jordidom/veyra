@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}{{ item.title }} · Veyra{% endblock %}
+{% block content %}
+<section class="detail-hero" {% if item.backdrop_filename %}style="background-image:linear-gradient(90deg,rgba(5,7,12,.98),rgba(5,7,12,.68) 54%,rgba(5,7,12,.18)),linear-gradient(0deg,#05070c,transparent 48%),url('{{ url_for('static', filename='uploads/backdrops/' ~ item.backdrop_filename) }}')"{% endif %}>
+<div class="detail-inner">
+  <div class="detail-poster">{% if item.poster_filename %}<img src="{{ url_for('static', filename='uploads/posters/' ~ item.poster_filename) }}" alt="{{ item.title }}">{% else %}<div class="poster-placeholder">V</div>{% endif %}</div>
+  <div class="detail-info">
+    <span class="eyebrow">{{ 'PELÍCULA' if item.content_type=='movie' else 'SERIE' }}</span> {% if session.get('role')=='admin' %}<span class="status-badge status-{{ item.status }}">{{ {'draft':'Borrador','published':'Publicado','hidden':'Oculto','upcoming':'Próximamente'}.get(item.status,item.status) }}</span>{% endif %}
+    <h1>{{ item.title }}</h1>
+    {% if item.tagline %}<p class="tagline">“{{ item.tagline }}”</p>{% endif %}
+    <div class="meta"><span>{{ item.year or '' }}</span>{% if item.age_rating %}<span class="badge">{{ item.age_rating }}</span>{% endif %}{% if item.content_type=='movie' and item.duration_minutes %}<span>{{ item.duration_minutes }} min</span>{% endif %}{% if item_genres %}<span>{{ item_genres|map(attribute='name')|join(' · ') }}</span>{% elif item.genres %}<span>{{ item.genres }}</span>{% endif %}{% if rating and rating.total %}<span class="rating-summary">★ {{ rating.average }} <small>({{ rating.total }})</small></span>{% endif %}</div>
+    <p class="synopsis">{{ item.description }}</p>
+    <div class="actions">
+      {% if item.trailer_filename or (item.trailer_storage=='drive' and item.trailer_drive_file_id) %}<a class="btn ghost" href="{{ url_for('trailer',content_id=item.id) }}">▷ Ver tráiler</a>{% endif %} {% if item.status=='published' and item.content_type=='movie' and (item.video_filename or (item.video_storage=='drive' and item.video_drive_file_id)) %}<a class="btn" href="{{ url_for('watch_content', content_id=item.id) }}">▶ {{ 'Continuar' if resume else 'Reproducir' }}</a>{% elif item.status=='upcoming' %}<span class="btn ghost upcoming-disabled">Próximamente{% if item.premiere_at %} · {{ item.premiere_at.strftime('%d/%m/%Y') }}{% endif %}</span>{% endif %}
+      {% if item.status=='published' and item.content_type=='series' and resume and resume.episode_id %}<a class="btn" href="{{ url_for('watch_episode', episode_id=resume.episode_id) }}">▶ Continuar T{{ resume.season_number }} E{{ resume.episode_number }}</a>{% endif %}
+      {% if session.get('profile_id') %}<form method="post" action="{{ url_for('toggle_list', content_id=item.id) }}"><button class="btn ghost" type="submit">{{ '✓ En Mi lista' if in_list else '+ Mi lista' }}</button></form>{% endif %}
+      {% if session.get('role')=='admin' %}<a class="btn ghost" href="{{ url_for('admin_content_edit', content_id=item.id) }}">Editar ficha</a>{% if item.content_type=='movie' %}<a class="btn ghost" href="{{ url_for('admin_content_subtitles', content_id=item.id) }}">Subtítulos</a>{% endif %}{% endif %}
+    </div>
+  </div>
+</div></section>
+
+<section class="page detail-body">
+  <div class="detail-copy">
+    <h2>Sobre {{ item.title }}</h2>
+    <p>{{ item.description }}</p>
+  </div>
+  <aside class="facts-card">
+    <div class="rating-panel"><span>VALORACIÓN</span><strong>{% if rating and rating.total %}★ {{ rating.average }}/5 · {{ rating.total }} valoraciones{% else %}Todavía sin valoraciones{% endif %}</strong>{% if session.get('profile_id') %}<form class="star-form" method="post" action="{{ url_for('rate_content', content_id=item.id) }}">{% for n in range(1,6) %}<button name="score" value="{{ n }}" title="{{ n }}/5" class="star-btn {% if my_rating and n <= my_rating %}selected{% endif %}">★</button>{% endfor %}</form>{% if my_rating %}<form method="post" action="{{ url_for('delete_rating', content_id=item.id) }}"><button class="link-button" type="submit">Quitar mi valoración</button></form>{% endif %}{% endif %}</div>
+    {% if item.director %}<div><span>Dirección</span><strong>{{ item.director }}</strong></div>{% endif %}
+    {% if item.cast_members %}<div><span>Reparto</span><strong>{{ item.cast_members }}</strong></div>{% endif %}
+    {% if item_genres %}<div><span>Géneros</span><strong>{% for g in item_genres %}<a class="genre-link" href="{{ url_for('search', genre=g.id) }}">{{ g.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</strong></div>{% elif item.genres %}<div><span>Géneros</span><strong>{{ item.genres }}</strong></div>{% endif %}
+    {% if item.country %}<div><span>País</span><strong>{{ item.country }}</strong></div>{% endif %}
+    {% if item.language %}<div><span>Idioma</span><strong>{{ item.language }}</strong></div>{% endif %}
+  {% if content_collections %}<div><span>Colecciones</span><strong>{% for col in content_collections %}<a class="genre-link" href="{{ url_for('collection_detail',slug=col.slug) }}">{{ col.title }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</strong></div>{% endif %}</aside>
+</section>
+
+{% if item.content_type == 'series' %}
+<section class="page series-page">
+  <div class="section-head">
+    <div><span class="eyebrow">CAPÍTULOS</span><h2>Temporadas y episodios</h2></div>
+    {% if session.get('role')=='admin' %}<div class="actions compact"><a class="btn small ghost" href="{{ url_for('admin_season_new', content_id=item.id) }}">+ Temporada</a><a class="btn small" href="{{ url_for('admin_episode_new', content_id=item.id) }}">+ Episodio</a></div>{% endif %}
+  </div>
+
+  {% for season in seasons %}
+  <article class="season-block">
+    <div class="season-header">
+      <div>
+        <span class="eyebrow">TEMPORADA {{ season.number }}</span>
+        <h3>{{ season.info.title if season.info and season.info.title else 'Temporada ' ~ season.number }}</h3>
+        {% if season.info and season.info.description %}<p>{{ season.info.description }}</p>{% endif %}
+      </div>
+      {% if season.info and session.get('role')=='admin' %}<form method="post" action="{{ url_for('admin_season_delete', season_id=season.info.id) }}" onsubmit="return confirm('¿Eliminar la temporada completa?')"><button class="icon-danger">Eliminar temporada</button></form>{% endif %}
+    </div>
+    <div class="episode-grid">
+      {% for ep in season.episodes %}
+      <div class="episode-card">
+        {% if item.status=='published' %}<a class="episode-thumb" href="{{ url_for('watch_episode', episode_id=ep.id) }}">{% else %}<div class="episode-thumb">{% endif %}
+          {% if ep.thumbnail_filename %}<img src="{{ url_for('static', filename='uploads/thumbnails/' ~ ep.thumbnail_filename) }}" alt="{{ ep.title }}">{% elif item.backdrop_filename %}<img src="{{ url_for('static', filename='uploads/backdrops/' ~ item.backdrop_filename) }}" alt="{{ ep.title }}">{% endif %}
+          <span>{% if item.status=='published' %}▶{% else %}PRÓXIMAMENTE{% endif %}</span>
+        {% if item.status=='published' %}</a>{% else %}</div>{% endif %}
+        <div class="episode-copy"><div class="episode-line"><strong>{{ ep.episode_number }}. {{ ep.title }}</strong>{% if ep.duration_minutes %}<small>{{ ep.duration_minutes }} min</small>{% endif %}</div><p>{{ ep.description }}</p>{% if ep.release_date %}<small>{{ ep.release_date.strftime('%d/%m/%Y') }}</small>{% endif %}</div>
+        {% if session.get('role')=='admin' %}<a class="link-button" href="{{ url_for('admin_episode_subtitles', episode_id=ep.id) }}">Subtítulos</a><form method="post" action="{{ url_for('admin_episode_delete', episode_id=ep.id) }}" onsubmit="return confirm('¿Eliminar episodio?')"><button class="icon-danger">Eliminar</button></form>{% endif %}
+      </div>
+      {% else %}<p class="muted">Esta temporada todavía no tiene episodios.</p>{% endfor %}
+    </div>
+  </article>
+  {% else %}<div class="empty-season"><p>Aún no hay temporadas ni episodios.</p>{% if session.get('role')=='admin' %}<a class="btn" href="{{ url_for('admin_season_new', content_id=item.id) }}">Crear primera temporada</a>{% endif %}</div>{% endfor %}
+</section>
+{% endif %}
+{% endblock %}

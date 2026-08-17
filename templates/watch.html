@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} · Veyra{% endblock %}
+{% block content %}
+<section class="watch-page veyra-watch">
+  <div class="watch-top">
+    <a href="{{ url_for('content_detail', content_id=(item.id if item else episode.content_id)) }}">← Volver</a>
+    <div><h1>{{ title }}</h1>{% if episode %}<small>T{{ episode.season_number }} · E{{ episode.episode_number }}</small>{% endif %}</div>
+  </div>
+
+  {% if drive_preview_url %}
+  <div class="drive-player-shell">
+    <iframe class="drive-player-frame"
+            src="{{ drive_preview_url }}"
+            allow="autoplay; fullscreen"
+            allowfullscreen
+            referrerpolicy="no-referrer"></iframe>
+  </div>
+  <div class="player-status">Vídeo reproducido desde Google Drive. El archivo debe estar compartido como “Cualquier persona con el enlace”.</div>
+  {% else %}
+  <div class="veyra-player" id="veyraPlayerWrap">
+    <video id="player" autoplay playsinline preload="metadata" controlsList="nodownload"
+      data-content-id="{{ item.id if item else episode.content_id }}"
+      data-episode-id="{{ episode.id if episode else '' }}"
+      data-start-position="{{ start_position|int }}"
+      data-autoplay-next="{{ 1 if active_profile.autoplay_next else 0 }}"
+      data-autoplay-countdown="{{ 1 if active_profile.autoplay_countdown else 0 }}"
+      data-default-speed="{{ active_profile.default_playback_speed or 1.0 }}"
+      data-subtitles-enabled="{{ 1 if active_profile.subtitles_enabled else 0 }}"
+      data-subtitle-language="{{ active_profile.subtitle_language or 'es' }}"
+      data-subtitle-size="{{ active_profile.subtitle_size or 'medium' }}"
+      {% if next_episode %}data-next-url="{{ url_for('watch_episode', episode_id=next_episode.id) }}"{% endif %}>
+      <source src="{{ url_for('stream_content_video', content_id=item.id) if item else url_for('stream_episode_video', episode_id=episode.id) }}">
+      {% for track in subtitles %}<track kind="subtitles" srclang="{{ track.language_code }}" label="{{ track.language_name }}" src="{{ url_for('stream_subtitle', track_id=track.id) }}" {% if track.is_default %}default{% endif %}>{% endfor %}
+    </video>
+
+    <button class="big-center-play" id="bigPlay" type="button">▶</button>
+    <div class="next-overlay" id="nextOverlay" hidden>
+      <div class="next-card">
+        <span class="eyebrow">SIGUIENTE EPISODIO</span>
+        {% if next_episode %}<h3>T{{ next_episode.season_number }} · E{{ next_episode.episode_number }} · {{ next_episode.title }}</h3>{% endif %}
+        <p>Se reproducirá automáticamente en <strong id="nextCountdown">10</strong> segundos.</p>
+        <div class="actions"><button class="btn" id="playNextNow" type="button">▶ Ver ahora</button><button class="btn ghost" id="cancelNext" type="button">Cancelar</button></div>
+      </div>
+    </div>
+
+    <div class="veyra-controls" id="veyraControls">
+      <div class="seek-wrap"><input id="seek" type="range" min="0" max="100" value="0" step="0.1"></div>
+      <div class="controls-row">
+        <div class="controls-left">
+          <button id="playPause" class="player-btn" type="button" title="Reproducir/Pausar">▶</button>
+          <button id="back10" class="player-btn text-btn" type="button" title="Retroceder 10 segundos">−10</button>
+          <button id="forward10" class="player-btn text-btn" type="button" title="Avanzar 10 segundos">+10</button>
+          <button id="mute" class="player-btn" type="button" title="Silenciar">🔊</button>
+          <input id="volume" class="volume-range" type="range" min="0" max="1" step="0.05" value="1">
+          <span class="player-time"><span id="currentTime">0:00</span> / <span id="durationTime">0:00</span></span>
+        </div>
+        <div class="controls-right">
+          <select id="subtitleSelect" class="speed-select subtitle-select" title="Subtítulos"><option value="off">CC · No</option>{% for track in subtitles %}<option value="{{ track.language_code }}">CC · {{ track.language_name }}</option>{% endfor %}</select>
+          <select id="speed" class="speed-select" title="Velocidad"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+          {% if next_episode %}<a class="player-btn next-link" href="{{ url_for('watch_episode', episode_id=next_episode.id) }}" title="Siguiente episodio">⏭</a>{% endif %}
+          <button id="fullscreen" class="player-btn" type="button" title="Pantalla completa">⛶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+  {% if not drive_preview_url %}<div class="player-status" id="playerStatus">El progreso y el historial se guardan para {{ active_profile.name }}.</div>{% endif %}
+</section>
+{% endblock %}
+{% block scripts %}{% if not drive_preview_url %}<script src="{{ url_for('static', filename='js/player.js') }}"></script>{% endif %}{% endblock %}

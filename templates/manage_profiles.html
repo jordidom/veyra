@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Administrar perfiles · Veyra{% endblock %}
+{% block content %}
+<section class="manage-profiles-page"><div class="manage-profiles-shell">
+<div class="manage-profiles-head"><span class="eyebrow">TU CUENTA</span><h1>Administrar perfiles</h1><p>Edita tus perfiles, consulta su actividad o elimina los que ya no necesites.</p><a class="btn btn-ghost" href="{{ url_for('profiles') }}">← Cambiar de perfil</a></div>
+<div class="manage-profile-grid">
+{% for profile in profiles %}
+<article class="manage-profile-card">
+ <div class="manage-profile-top"><div class="profile-avatar {{ profile.avatar_color }}">{% if profile.avatar_filename %}<img src="{{ url_for('static', filename='uploads/profiles/' ~ profile.avatar_filename) }}" alt="{{ profile.name }}">{% else %}<span>{{ profile.name[0]|upper }}</span>{% endif %}</div><div><h2>{{ profile.name }} {% if profile.pin_hash %}<span title="PIN activo">🔒</span>{% endif %}</h2>{% if session.get('profile_id')==profile.id %}<span class="active-profile-badge">Perfil actual</span>{% endif %}</div></div>
+ <div class="profile-dates"><div><span>Creado</span><strong>{{ profile.created_at.strftime('%d/%m/%Y') if profile.created_at else '—' }}</strong></div><div><span>Última actividad</span><strong>{{ profile.last_activity_at.strftime('%d/%m/%Y · %H:%M') if profile.last_activity_at else 'Sin actividad' }}</strong></div></div>
+ <div class="profile-mini-stats"><span>{{ profile.list_count }} en Mi lista</span><span>{{ profile.progress_count }} reproducciones</span><span>{{ profile.rating_count }} valoraciones</span></div>
+ <div class="manage-profile-actions"><a class="btn small" href="{{ url_for('manage_profile_edit', profile_id=profile.id) }}">Editar</a>{% if session.get('profile_id')!=profile.id %}<a class="btn btn-ghost small" href="{{ url_for('profile_select', profile_id=profile.id) }}">Usar perfil</a>{% endif %}{% if profiles|length > 1 %}<a class="danger-link" href="{{ url_for('profile_delete', profile_id=profile.id) }}">Eliminar</a>{% endif %}</div>
+</article>
+{% endfor %}
+</div>
+{% if profiles|length < 5 %}<details class="new-profile-box"><summary>+ Crear un perfil</summary><form method="post" action="{{ url_for('profile_new') }}" enctype="multipart/form-data" class="profile-form"><label>Nombre<input name="name" maxlength="40" required placeholder="Nombre del perfil"></label><label>Color<select name="avatar_color">{% for color in colors %}<option value="{{ color }}">{{ color|capitalize }}</option>{% endfor %}</select></label><label>Foto opcional<input type="file" name="avatar" accept="image/*"></label><button class="btn">Crear perfil</button></form></details>{% endif %}
+</div></section>
+{% endblock %}

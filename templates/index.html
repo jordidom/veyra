@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Veyra · Inicio{% endblock %}
+{% block content %}
+{% if featured %}
+<section class="hero" {% if featured.backdrop_filename %}style="background-image:linear-gradient(90deg,rgba(5,7,12,.95) 0%,rgba(5,7,12,.62) 45%,rgba(5,7,12,.18) 100%),linear-gradient(0deg,#05070c 0%,transparent 40%),url('{{ url_for('static', filename='uploads/backdrops/' ~ featured.backdrop_filename) }}')"{% endif %}>
+  <div class="hero-content">
+    <span class="eyebrow">DESTACADO EN VEYRA</span>
+    <h1>{{ featured.title }}</h1>
+    {% if featured.tagline %}<div class="hero-tagline">{{ featured.tagline }}</div>{% endif %}
+    <div class="meta"><span>{{ featured.year or '' }}</span>{% if featured.age_rating %}<span class="badge">{{ featured.age_rating }}</span>{% endif %}<span>{{ featured.genres or '' }}</span></div>
+    <p>{{ featured.description }}</p>
+    <div class="actions"><a class="btn" href="{{ url_for('content_detail', content_id=featured.id) }}">▶ Ver ahora</a><a class="btn ghost" href="{{ url_for('content_detail', content_id=featured.id) }}">Más información</a></div>
+  </div>
+</section>
+{% else %}
+<section class="empty-hero"><h1>Bienvenido a Veyra</h1><p>Añade tu primera película o serie desde el panel administrador.</p></section>
+{% endif %}
+
+{% if continue_watching %}
+<section class="section continue-section"><div class="section-head"><h2>Continuar viendo para {{ active_profile.name }}</h2></div>
+  <div class="continue-row">
+    {% for item in continue_watching %}
+    <a class="continue-card" href="{{ item.resume_url }}">
+      <div class="continue-image">
+        {% if item.thumbnail_filename %}<img src="{{ url_for('static', filename='uploads/thumbnails/' ~ item.thumbnail_filename) }}" alt="{{ item.title }}">
+        {% elif item.backdrop_filename %}<img src="{{ url_for('static', filename='uploads/backdrops/' ~ item.backdrop_filename) }}" alt="{{ item.title }}">
+        {% elif item.poster_filename %}<img src="{{ url_for('static', filename='uploads/posters/' ~ item.poster_filename) }}" alt="{{ item.title }}">{% endif %}
+        <span class="continue-play">▶</span>
+        <div class="progress-track"><span style="width:{{ item.progress_percent }}%"></span></div>
+      </div>
+      <strong>{{ item.title }}</strong><small>{{ item.subtitle }}</small>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% macro row(title, items) %}
+<section class="section"><div class="section-head"><h2>{{ title }}</h2></div><div class="cards">
+{% for item in items %}
+<a class="card cinematic-card" href="{{ url_for('content_detail', content_id=item.id) }}"><div class="poster">{% if item.poster_filename %}<img src="{{ url_for('static', filename='uploads/posters/' ~ item.poster_filename) }}" alt="{{ item.title }}" loading="lazy">{% else %}<div class="poster-placeholder">V</div>{% endif %}<span class="type">{{ 'PELÍCULA' if item.content_type=='movie' else 'SERIE' }}</span><span class="card-play">▶</span><div class="card-shade"></div></div><div class="card-copy"><div class="card-title">{{ item.title }}</div><div class="card-meta">{{ item.year or '' }}{% if item.age_rating %} · {{ item.age_rating }}{% endif %}{% if item.genres %} · {{ item.genres }}</div>{% endif %}</div></a>
+{% else %}<p class="muted">Todavía no hay contenido.</p>{% endfor %}
+</div></section>
+{% endmacro %}
+
+{% if upcoming_items %}{{ row('Próximamente', upcoming_items) }}{% endif %}
+{{ row('Novedades', latest) }}
+{{ row('Películas', movies) }}
+{{ row('Series', series) }}{% for collection in home_collections %}{% if collection.items %}{{ row(collection.title,collection.items) }}{% endif %}{% endfor %}
+{% endblock %}

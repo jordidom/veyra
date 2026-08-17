@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block title %}PIN · Veyra{% endblock %}{% block content %}
+<section class="profiles-page"><div class="profiles-wrap pin-wrap"><span class="eyebrow">PERFIL PROTEGIDO</span><h1>{{ profile.name }}</h1><p>Introduce el PIN de 4 dígitos.</p>
+<form method="post" class="pin-form"><input name="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autofocus placeholder="••••"><button class="btn">Entrar</button></form>
+<a class="btn btn-ghost" href="{{ url_for('profiles') }}">Volver</a></div></section>{% endblock %}

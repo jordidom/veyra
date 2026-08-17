@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Admin · Veyra{% endblock %}
+{% block content %}
+<section class="page admin-page">
+  <div class="admin-head"><div><span class="eyebrow">PANEL ADMINISTRADOR</span><h1>Centro de control de Veyra</h1><p>Contenido, audiencia, valoraciones, géneros, próximos estrenos y copias.</p></div><div class="actions"><a class="btn ghost" href="{{ url_for('admin_collections') }}">Colecciones</a><a class="btn ghost" href="{{ url_for('admin_backups') }}">Copias de seguridad</a><a class="btn" href="{{ url_for('admin_content_new') }}">+ Añadir contenido</a></div></div>
+
+  <div class="metric-grid">
+    <div class="metric-card"><span>Contenido</span><strong>{{ metrics.content }}</strong><small>{{ metrics.published }} publicados · {{ metrics.upcoming }} próximamente · {{ metrics.draft }} borradores</small></div>
+    <div class="metric-card"><span>Usuarios</span><strong>{{ metrics.users }}</strong><small>{{ metrics.profiles }} perfiles</small></div>
+    <div class="metric-card"><span>Episodios</span><strong>{{ metrics.episodes }}</strong><small>Capítulos cargados</small></div>
+    <div class="metric-card"><span>Reproducciones</span><strong>{{ metrics.plays }}</strong><small>Entradas de historial</small></div>
+    <div class="metric-card"><span>Valoraciones</span><strong>{{ metrics.ratings }}</strong><small>Puntuaciones de perfiles</small></div>
+    <div class="metric-card"><span>Notificaciones</span><strong>{{ metrics.notifications }}</strong><small>Avisos enviados</small></div>
+  </div>
+
+  <div class="admin-columns">
+    <div class="panel">
+      <div class="panel-head"><div><span class="eyebrow">CATÁLOGO</span><h2>Gestionar contenido</h2></div></div>
+      <form class="admin-filters" method="get">
+        <input name="q" value="{{ filters.q }}" placeholder="Buscar título o director">
+        <select name="status"><option value="">Todos los estados</option><option value="published" {% if filters.status=='published' %}selected{% endif %}>Publicado</option><option value="draft" {% if filters.status=='draft' %}selected{% endif %}>Borrador</option><option value="hidden" {% if filters.status=='hidden' %}selected{% endif %}>Oculto</option><option value="upcoming" {% if filters.status=='upcoming' %}selected{% endif %}>Próximamente</option></select>
+        <select name="type"><option value="">Películas y series</option><option value="movie" {% if filters.type=='movie' %}selected{% endif %}>Películas</option><option value="series" {% if filters.type=='series' %}selected{% endif %}>Series</option></select>
+        <button class="btn small">Filtrar</button><a class="btn small ghost" href="{{ url_for('admin_dashboard') }}">Limpiar</a>
+      </form>
+      <div class="table-wrap"><table><thead><tr><th>Título</th><th>Tipo</th><th>Estado</th><th>⭐</th><th>Episodios</th><th>Destacado</th><th></th></tr></thead><tbody>
+      {% for c in contents %}<tr><td><strong>{{ c.title }}</strong><small class="table-sub">{{ c.year or '-' }}{% if c.genres %} · {{ c.genres }}{% endif %}</small></td><td>{{ 'Película' if c.content_type=='movie' else 'Serie' }}</td><td><span class="status-badge status-{{ c.status }}">{{ {'draft':'Borrador','published':'Publicado','hidden':'Oculto','upcoming':'Próximamente'}.get(c.status,c.status) }}</span></td><td>{{ c.rating_average or '—' }}{% if c.rating_count %}<small> ({{ c.rating_count }})</small>{% endif %}</td><td>{{ c.episode_count if c.content_type=='series' else '—' }}</td><td>{% if c.is_featured %}<span class="featured-pill">★ Actual</span>{% else %}<form method="post" action="{{ url_for('admin_content_feature', content_id=c.id) }}"><button class="link-button">Destacar</button></form>{% endif %}</td><td class="row-actions"><a href="{{ url_for('content_detail', content_id=c.id) }}">Ver</a><a href="{{ url_for('admin_content_edit', content_id=c.id) }}">Editar</a><form method="post" action="{{ url_for('admin_content_delete', content_id=c.id) }}" onsubmit="return confirm('¿Eliminar este contenido?')"><button>Eliminar</button></form></td></tr>{% else %}<tr><td colspan="7">No hay contenido con estos filtros.</td></tr>{% endfor %}
+      </tbody></table></div>
+    </div>
+
+    <div class="admin-side-stack">
+      <div class="panel"><span class="eyebrow">GÉNEROS</span><h2>Catálogo de géneros</h2><form class="inline-form" method="post" action="{{ url_for('admin_genre_new') }}"><input name="name" required maxlength="80" placeholder="Ej. Biográfico"><button class="btn small">Añadir</button></form><div class="genre-admin-list">{% for g in genres %}<div><a href="{{ url_for('search', genre=g.id) }}">{{ g.name }}</a><form method="post" action="{{ url_for('admin_genre_delete', genre_id=g.id) }}" onsubmit="return confirm('¿Eliminar este género? Se quitará de los títulos asociados.')"><button>×</button></form></div>{% endfor %}</div></div>
+      <div class="panel"><span class="eyebrow">COPIAS</span><h2>Seguridad de la base de datos</h2><p class="muted">{{ backup_count }} copias guardadas.</p><a class="btn small" href="{{ url_for('admin_backups') }}">Gestionar copias</a></div>
+      <div class="panel"><span class="eyebrow">MÁS VISTO</span><h2>Contenido destacado por actividad</h2><div class="top-list">{% for c in top_content %}<a href="{{ url_for('content_detail', content_id=c.id) }}"><strong>{{ loop.index }}. {{ c.title }}</strong><span>{{ c.plays }} reproducciones{% if c.rating %} · ★ {{ c.rating }}{% endif %}</span></a>{% else %}<p class="muted">Aún no hay actividad.</p>{% endfor %}</div></div>
+    </div>
+  </div>
+
+  <div class="admin-grid notification-admin-grid">
+    <div class="panel admin-notification-composer">
+      <span class="eyebrow">COMUNICACIÓN</span><h2>Enviar notificación</h2><p class="muted">Envía un aviso interno a todas las cuentas de Veyra.</p>
+      <form method="post" action="{{ url_for('admin_notification_send') }}" class="notification-form">
+        <input name="title" maxlength="180" required placeholder="Título · Ej. Estreno este viernes">
+        <textarea name="message" maxlength="500" rows="3" required placeholder="Mensaje de la notificación"></textarea>
+        <input name="action_url" maxlength="255" placeholder="Ruta opcional · /contenido/12">
+        <button class="btn">Enviar a todos</button>
+      </form>
+    </div>
+    <div class="panel">
+      <span class="eyebrow">ÚLTIMOS AVISOS</span><h2>Actividad de notificaciones</h2>
+      <div class="activity-list">{% for n in latest_notifications %}<div><span><strong>{{ n.user_name }}</strong> · {{ n.title }}</span><small>{{ n.created_at.strftime('%d/%m/%Y %H:%M') }}</small></div>{% else %}<p class="muted">Aún no se han enviado avisos.</p>{% endfor %}</div>
+    </div>
+  </div>
+
+  <div class="admin-grid lower-admin">
+    <div class="panel"><span class="eyebrow">ACTIVIDAD</span><h2>Últimas reproducciones</h2><div class="activity-list">{% for a in recent_activity %}<div><span><strong>{{ a.profile_name }}</strong> vio {{ a.title }}{% if a.episode_title %} · {{ a.episode_title }}{% endif %}</span><small>{{ a.last_watched_at.strftime('%d/%m/%Y %H:%M') }}</small></div>{% else %}<p class="muted">Todavía no hay reproducciones.</p>{% endfor %}</div></div>
+    <div class="panel"><span class="eyebrow">CUENTAS</span><h2>Usuarios recientes</h2><div class="table-wrap"><table><thead><tr><th>Nombre</th><th>Correo</th><th>Perfiles</th><th>Rol</th></tr></thead><tbody>{% for u in users %}<tr><td>{{ u.name }}</td><td>{{ u.email }}</td><td>{{ u.profile_count }}</td><td>{{ u.role }}</td></tr>{% endfor %}</tbody></table></div></div>
+  </div>
+</section>
+{% endblock %}

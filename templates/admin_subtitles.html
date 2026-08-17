@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Subtítulos · Veyra Admin{% endblock %}
+{% block content %}
+<section class="page narrow">
+  <div class="page-title"><div><span class="eyebrow">SUBTÍTULOS VTT</span><h1>{% if episode %}{{ episode.series_title }} · T{{ episode.season_number }} E{{ episode.episode_number }}{% else %}{{ item.title }}{% endif %}</h1><p>Añade pistas WebVTT reales. Si vuelves a subir el mismo código de idioma, Veyra sustituirá la pista anterior.</p></div></div>
+  <form class="form-card" method="post" enctype="multipart/form-data">
+    <div class="form-grid">
+      <label>Código de idioma<input name="language_code" maxlength="10" required placeholder="es, en, de, pl..."></label>
+      <label>Nombre visible<input name="language_name" maxlength="80" required placeholder="Español"></label>
+      <label class="span2">Archivo .vtt<input type="file" name="subtitle" accept=".vtt,text/vtt" required></label>
+      <label class="check span2"><input type="checkbox" name="is_default"> Marcar como pista predeterminada del título</label>
+    </div>
+    <div class="actions"><button class="btn">Guardar subtítulo</button><a class="btn ghost" href="{{ url_for('content_detail', content_id=(episode.content_id if episode else item.id)) }}">Volver a la ficha</a></div>
+  </form>
+
+  <div class="panel" style="margin-top:24px"><span class="eyebrow">PISTAS DISPONIBLES</span><h2>{{ tracks|length }} subtítulos</h2>
+    <div class="subtitle-admin-list">
+      {% for track in tracks %}<div class="subtitle-admin-row"><div><strong>{{ track.language_name }}</strong> <small>{{ track.language_code }}</small>{% if track.is_default %}<span class="featured-pill">Predeterminado</span>{% endif %}<div class="muted">{{ track.filename }}</div></div><form method="post" action="{{ url_for('admin_subtitle_delete', track_id=track.id) }}" onsubmit="return confirm('¿Eliminar esta pista de subtítulos?')"><button class="icon-danger">Eliminar</button></form></div>{% else %}<p class="muted">Todavía no hay pistas .vtt.</p>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

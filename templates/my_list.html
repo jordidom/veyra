@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Mi lista · Veyra{% endblock %}
+{% block content %}
+<section class="page list-page">
+  <div class="page-title split-title"><div><span class="eyebrow">{{ active_profile.name|upper }}</span><h1>Mi lista</h1><p>Tu espacio para guardar lo que quieres ver.</p></div><a class="btn ghost" href="{{ url_for('history') }}">Historial</a></div>
+  <div class="list-filters" id="listFilters"><button class="active" data-filter="all">Todo <span>{{ items|length }}</span></button><button data-filter="watching">Estoy viendo <span>{{ watching|length }}</span></button><button data-filter="movie">Películas <span>{{ movies_list|length }}</span></button><button data-filter="series">Series <span>{{ series_list|length }}</span></button></div>
+  <div class="grid list-grid" id="myListGrid">
+    {% for item in items %}
+    <article class="list-item" data-type="{{ item.content_type }}" data-watching="{{ '1' if item.in_progress else '0' }}">
+      <a class="card" href="{{ url_for('content_detail', content_id=item.id) }}"><div class="poster">{% if item.poster_filename %}<img src="{{ url_for('static', filename='uploads/posters/' ~ item.poster_filename) }}" alt="{{ item.title }}">{% else %}<div class="poster-placeholder">V</div>{% endif %}<span class="type">{{ 'PELÍCULA' if item.content_type=='movie' else 'SERIE' }}</span></div><div class="card-title">{{ item.title }}</div><div class="card-meta">{{ item.year or '' }}{% if item.genres %} · {{ item.genres }}{% endif %}</div></a>
+      <form method="post" action="{{ url_for('toggle_list', content_id=item.id) }}"><button class="remove-list" type="submit">× Quitar de Mi lista</button></form>
+    </article>
+    {% else %}<div class="empty list-empty"><h2>Tu lista está vacía</h2><p>Guarda películas y series desde sus fichas.</p><a class="btn" href="{{ url_for('index') }}">Explorar Veyra</a></div>{% endfor %}
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script>
+document.querySelectorAll('#listFilters button').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('#listFilters button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');const f=btn.dataset.filter;document.querySelectorAll('.list-item').forEach(card=>{card.style.display=(f==='all'||card.dataset.type===f||(f==='watching'&&card.dataset.watching==='1'))?'':'none';});}));
+</script>{% endblock %}

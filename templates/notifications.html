@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Notificaciones · Veyra{% endblock %}
+{% block content %}
+<section class="page notification-page">
+  <div class="page-title-row cinematic-page-title">
+    <div><span class="eyebrow">VEYRA AHORA</span><h1>Notificaciones</h1><p>Estrenos, episodios nuevos y avisos de la plataforma.</p></div>
+    {% if notifications %}<form method="post" action="{{ url_for('notifications_mark_all') }}"><button class="btn ghost">✓ Marcar todas como leídas</button></form>{% endif %}
+  </div>
+
+  <div class="notification-list">
+    {% for n in notifications %}
+    <article class="notification-item {% if not n.is_read %}is-unread{% endif %}">
+      <a class="notification-main" href="{{ url_for('notification_open', notification_id=n.id) }}">
+        <div class="notification-symbol type-{{ n.notification_type }}">
+          {% if n.notification_type == 'new_episode' %}▶{% elif n.notification_type == 'new_content' %}V{% elif n.notification_type == 'admin' %}!{% else %}•{% endif %}
+        </div>
+        <div class="notification-copy">
+          <div class="notification-heading"><strong>{{ n.title }}</strong>{% if not n.is_read %}<span class="unread-dot"></span>{% endif %}</div>
+          <p>{{ n.message }}</p>
+          <small>{{ n.created_at.strftime('%d/%m/%Y · %H:%M') }}</small>
+        </div>
+        {% if n.action_url %}<span class="notification-arrow">›</span>{% endif %}
+      </a>
+      <form method="post" action="{{ url_for('notification_delete', notification_id=n.id) }}"><button class="notification-delete" title="Eliminar">×</button></form>
+    </article>
+    {% else %}
+    <div class="empty-state cinematic-empty"><span class="empty-v">V</span><h2>Todo al día</h2><p>No tienes notificaciones todavía.</p></div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

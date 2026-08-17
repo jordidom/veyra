@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Historial · Veyra{% endblock %}
+{% block content %}
+<section class="page history-page">
+  <div class="page-title split-title"><div><span class="eyebrow">{{ active_profile.name|upper }}</span><h1>Historial de reproducción</h1><p>Lo último que has visto con este perfil.</p></div>{% if rows %}<form method="post" action="{{ url_for('history_clear') }}" onsubmit="return confirm('¿Borrar todo el historial de este perfil?')"><button class="btn ghost" type="submit">Borrar historial</button></form>{% endif %}</div>
+  <div class="history-list">
+    {% for row in rows %}
+    <article class="history-item">
+      <a class="history-image" href="{{ row.watch_url }}">{% if row.thumbnail_filename %}<img src="{{ url_for('static', filename='uploads/thumbnails/' ~ row.thumbnail_filename) }}" alt="">{% elif row.backdrop_filename %}<img src="{{ url_for('static', filename='uploads/backdrops/' ~ row.backdrop_filename) }}" alt="">{% elif row.poster_filename %}<img src="{{ url_for('static', filename='uploads/posters/' ~ row.poster_filename) }}" alt="">{% endif %}<span>▶</span><div class="progress-track"><i style="width:{{ row.progress_percent }}%"></i></div></a>
+      <div class="history-copy"><h3>{{ row.title }}</h3><p>{{ row.subtitle }}</p><small>Última reproducción: {{ row.last_watched_at.strftime('%d/%m/%Y · %H:%M') }}</small>{% if row.completed %}<span class="watched-badge">✓ Visto</span>{% endif %}</div>
+      <div class="history-actions"><a class="btn small" href="{{ row.watch_url }}">{{ 'Volver a ver' if row.completed else 'Continuar' }}</a><form method="post" action="{{ url_for('history_delete', history_id=row.id) }}"><button class="icon-danger" type="submit">Eliminar</button></form></div>
+    </article>
+    {% else %}<div class="empty"><h2>Aún no hay historial</h2><p>Cuando reproduzcas una película o episodio aparecerá aquí.</p></div>{% endfor %}
+  </div>
+</section>
+{% endblock %}

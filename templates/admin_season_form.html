@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Nueva temporada · Veyra{% endblock %}
+{% block content %}
+<section class="page narrow"><div class="page-title"><div><span class="eyebrow">{{ series_item.title }}</span><h1>Nueva temporada</h1></div></div>
+<form class="form-card" method="post" enctype="multipart/form-data"><div class="form-grid">
+<label>Número de temporada<input type="number" min="1" name="season_number" value="1" required></label>
+<label>Año de estreno<input type="number" name="release_year" min="1900" max="2100"></label>
+<label class="span2">Título<input name="title" placeholder="Temporada 1"></label>
+<label class="span2">Descripción<textarea name="description" rows="4"></textarea></label>
+<label class="span2">Póster de temporada opcional<input type="file" name="poster" accept="image/*"></label>
+</div><div class="actions"><button class="btn">Crear temporada</button><a class="btn ghost" href="{{ url_for('content_detail', content_id=series_item.id) }}">Cancelar</a></div></form></section>
+{% endblock %}

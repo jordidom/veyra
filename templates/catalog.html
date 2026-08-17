@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} · Veyra{% endblock %}
+{% block content %}
+<section class="page">
+  <div class="page-title"><h1>{{ title }}</h1><p>{{ items|length }} títulos</p></div>
+  {% if advanced_search %}
+  <form class="advanced-search" method="get" action="{{ url_for('search') }}">
+    <label class="search-wide">Buscar<input name="q" value="{{ query }}" placeholder="Título, actor, director, país..."></label>
+    <label>Tipo<select name="type"><option value="">Todos</option><option value="movie" {% if filters.type=='movie' %}selected{% endif %}>Películas</option><option value="series" {% if filters.type=='series' %}selected{% endif %}>Series</option></select></label>
+    <label>Género<select name="genre"><option value="">Todos</option>{% for g in genres %}<option value="{{ g.id }}" {% if filters.genre|string==g.id|string %}selected{% endif %}>{{ g.name }}</option>{% endfor %}</select></label>
+    <label>Desde<input type="number" name="year_from" min="1900" max="2100" value="{{ filters.year_from }}" placeholder="2010"></label>
+    <label>Hasta<input type="number" name="year_to" min="1900" max="2100" value="{{ filters.year_to }}" placeholder="2026"></label>
+    <label>Valoración mínima<select name="min_rating"><option value="">Cualquiera</option>{% for n in range(5,0,-1) %}<option value="{{ n }}" {% if filters.min_rating|string==n|string %}selected{% endif %}>{{ n }}+ estrellas</option>{% endfor %}</select></label>
+    <label>Ordenar<select name="sort"><option value="title" {% if filters.sort=='title' %}selected{% endif %}>Título</option><option value="newest" {% if filters.sort=='newest' %}selected{% endif %}>Añadidos recientemente</option><option value="year_desc" {% if filters.sort=='year_desc' %}selected{% endif %}>Año</option><option value="rating" {% if filters.sort=='rating' %}selected{% endif %}>Mejor valorados</option></select></label>
+    <button class="btn" type="submit">Buscar</button><a class="btn ghost" href="{{ url_for('search') }}">Limpiar</a>
+  </form>
+  {% endif %}
+  <div class="grid">
+  {% for item in items %}
+  <a class="card" href="{{ url_for('content_detail', content_id=item.id) }}">
+    <div class="poster">{% if item.poster_filename %}<img src="{{ url_for('static', filename='uploads/posters/' ~ item.poster_filename) }}" alt="{{ item.title }}">{% else %}<div class="poster-placeholder">V</div>{% endif %}<span class="type">{{ 'PELÍCULA' if item.content_type == 'movie' else 'SERIE' }}</span></div>
+    <div class="card-title">{{ item.title }}</div>
+    <div class="card-meta">{{ item.year or '' }}{% if item.genres %} · {{ item.genres }}{% endif %}</div>
+    {% if item.rating_count is defined and item.rating_count %}<div class="card-rating">★ {{ item.rating_average }} <span>({{ item.rating_count }})</span></div>{% endif %}
+  </a>
+  {% else %}<div class="empty"><h3>No hay resultados</h3><p>Prueba a cambiar los filtros o el texto de búsqueda.</p></div>{% endfor %}
+  </div>
+</section>
+{% endblock %}

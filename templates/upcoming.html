@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Próximamente · Veyra{% endblock %}
+{% block content %}
+<section class="page">
+  <div class="page-title"><div><span class="eyebrow">PRÓXIMOS ESTRENOS</span><h1>Próximamente en Veyra</h1><p>Películas y series que todavía no están disponibles para reproducir.</p></div></div>
+  <div class="upcoming-grid">
+    {% for item in items %}
+    <a class="card cinematic-card" href="{{ url_for('content_detail', content_id=item.id) }}">
+      <div class="poster">{% if item.poster_filename %}<img src="{{ url_for('static', filename='uploads/posters/' ~ item.poster_filename) }}" alt="{{ item.title }}">{% else %}<div class="poster-placeholder">V</div>{% endif %}<span class="type">PRÓXIMAMENTE</span><div class="card-shade"></div></div>
+      <div class="card-copy"><div class="card-title">{{ item.title }}</div><div class="upcoming-date">{% if item.premiere_at %}{{ item.premiere_at.strftime('%d/%m/%Y · %H:%M') }}{% else %}Fecha por anunciar{% endif %}</div></div>
+    </a>
+    {% else %}<p class="muted">No hay estrenos anunciados todavía.</p>{% endfor %}
+  </div>
+</section>
+{% endblock %}

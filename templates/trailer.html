@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Tráiler · {{ item.title }} · Veyra{% endblock %}
+{% block content %}
+<section class="veyra-watch">
+  <div class="watch-top"><a href="{{ url_for('content_detail',content_id=item.id) }}">← Volver</a><h1>Tráiler · {{ item.title }}</h1></div>
+  <div class="trailer-shell">
+    {% if drive_preview_url %}
+      <iframe class="drive-player-frame" src="{{ drive_preview_url }}" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer"></iframe>
+    {% else %}
+      <video controls autoplay playsinline preload="metadata"><source src="{{ url_for('stream_trailer',content_id=item.id) }}"></video>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

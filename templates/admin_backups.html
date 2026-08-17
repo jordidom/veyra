@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Copias de seguridad · Veyra Admin{% endblock %}
+{% block content %}
+<section class="page admin-page">
+  <div class="admin-head"><div><span class="eyebrow">SISTEMA</span><h1>Copias de seguridad</h1><p>Protege la base de datos de Veyra con copias SQL descargables.</p></div><a class="btn ghost" href="{{ url_for('admin_dashboard') }}">Volver al panel</a></div>
+  <div class="panel">
+    <div class="panel-head"><div><span class="eyebrow">MYSQL</span><h2>Crear una copia ahora</h2></div><form method="post" action="{{ url_for('admin_backup_create') }}"><button class="btn" {% if not mysqldump_available %}disabled{% endif %}>Crear copia</button></form></div>
+    <p>La copia incluye usuarios, perfiles, catálogo, temporadas, episodios, progreso, historial, Mi lista, géneros, valoraciones, notificaciones y pistas de subtítulos registradas.</p>
+    <div class="backup-warning"><strong>Los archivos de vídeo, imágenes y .vtt no se incluyen dentro del SQL.</strong> Debes respaldar también las carpetas privadas del servidor si quieres una copia integral.</div>
+    {% if not mysqldump_available %}<p class="flash warning" style="position:static;margin-top:15px">No se encontró <code>mysqldump</code>. En XAMPP suele estar en <code>C:\xampp\mysql\bin\mysqldump.exe</code>. Puedes indicar otra ruta con la variable <code>MYSQLDUMP_BIN</code>.</p>{% endif %}
+  </div>
+
+  <div class="panel" style="margin-top:24px"><span class="eyebrow">ARCHIVO</span><h2>Copias guardadas</h2>
+    <div class="backup-list">{% for b in backups %}<div class="backup-row"><div><strong>{{ b.name }}</strong><div class="backup-size">{{ '%.2f'|format(b.size / 1048576) }} MB · {{ b.created_at.strftime('%d/%m/%Y %H:%M:%S') }}</div></div><div class="actions compact"><a class="btn small ghost" href="{{ url_for('admin_backup_download', name=b.name) }}">Descargar</a><form method="post" action="{{ url_for('admin_backup_delete', name=b.name) }}" onsubmit="return confirm('¿Eliminar esta copia?')"><button class="btn small ghost">Eliminar</button></form></div></div>{% else %}<p class="muted">Todavía no hay copias guardadas.</p>{% endfor %}</div>
+  </div>
+</section>
+{% endblock %}
